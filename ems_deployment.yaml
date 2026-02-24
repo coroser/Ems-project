@@ -1,0 +1,75 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: ems-deployment
+  name: ems-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ems-deployment
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: ems-deployment
+    spec:
+      imagePullSecrets:
+      - name: image-repo
+      containers:
+      - name: emsapp
+        image: anujgarg21/projects:ems-1.0.1
+        imagePullPolicy: Always
+        env:
+          - name: server_port
+            value: "8080"
+          - name: app_name
+            value: employee-management-system
+          - name: dburl
+            valueFrom:
+              secretKeyRef:
+                name: secrets-mysql-db
+                key: url
+          - name: dbuser
+            valueFrom:
+              secretKeyRef:
+                name: secrets-mysql-db
+                key: username
+          - name: dbpassword
+            valueFrom:
+              secretKeyRef:
+                name: secrets-mysql-db
+                key: password
+          - name: dbdriver
+            value: com.mysql.cj.jdbc.Driver
+          - name: dbdialect
+            value: org.hibernate.dialect.MySQLDialect
+          - name: JwtSecret
+            valueFrom:
+              secretKeyRef:
+                name: secrets-jwt
+                key: jwtsecret
+          - name: JwtExpiration
+            value: "86400000"
+          - name: log_level
+            value: ERROR
+          - name: hib_log_level
+            value: TRACE
+        volumeMounts:
+          - name: configprop
+            mountPath: "/apps/user1/ext_source/ext_prop/application.properties"
+            subPath: "application.properties"
+      
+        
+      volumes:
+        - name: configprop
+          configMap:
+            name: config-ems-dev
+
+        
+ 
