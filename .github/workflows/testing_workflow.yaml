@@ -1,0 +1,42 @@
+name: CI Workflow
+on: push 
+jobs:
+    testing:
+        runs-on: ubuntu-latest
+        steps:
+        - name: Download Package
+          uses: actions/checkout@v6
+        - name: Maven setup
+          uses: actions/setup-java@v5
+          with:
+            distribution: 'temurin'
+            java-version: '21'
+        - name: Cache Dependencies
+          uses: actions/cache@v5
+          with:
+            path: ~/.m2
+            key: dependancies-${{ hashFiles('**/pom.xml' ) }}
+        - name: Install Dependancies
+          id: build-pkg
+          run: mvn clean install
+        - name: Run Tests
+          id: run-tests
+          if: success() && steps.build-pkg.outcome == 'success'
+          run: mvn clean test -l test.log
+        - name: Generate coverage report
+          id: generate-report
+          if: success() && steps.run-tests.outcome == 'success'
+          run: mvn clean test jacoco:report
+        - name: Upload artifacts
+          if: success() && steps.generate-report.outcome == 'success'
+          uses: actions/upload-artifact@v4
+          with:
+            name:
+            path:
+        - name: Test Logs
+          if: failure() && steps.run-tests.outcome == 'failure'
+          uses: actions/upload-artifact@v4
+          with:
+            name: test.log
+            path: ~/.
+
