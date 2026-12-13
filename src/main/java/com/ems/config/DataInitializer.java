@@ -7,7 +7,6 @@ import com.ems.repository.RoleRepository;
 import com.ems.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -20,7 +19,6 @@ import java.util.HashSet;
  * This is useful for first-time setup
  */
 @Component
-@Profile("!test")
 public class DataInitializer implements CommandLineRunner {
     
     @Autowired
